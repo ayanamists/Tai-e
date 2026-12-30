@@ -74,7 +74,7 @@ public class InteractiveSession implements Plugin {
 
     private static final String DEFAULT_HOST = "127.0.0.1";
 
-    private static final String CLOJURE_REPL_NS = "ascent.repl";
+    private static final String CLOJURE_REPL_NS = "ascent.taie.repl";
 
     private static final int MAX_LIST_RESULTS = 50;
 
