@@ -36,6 +36,7 @@ import pascal.taie.analysis.pta.plugin.AnalysisTimer;
 import pascal.taie.analysis.pta.plugin.ClassInitializer;
 import pascal.taie.analysis.pta.plugin.CompositePlugin;
 import pascal.taie.analysis.pta.plugin.EntryPointHandler;
+import pascal.taie.analysis.pta.plugin.InteractiveSession;
 import pascal.taie.analysis.pta.plugin.Plugin;
 import pascal.taie.analysis.pta.plugin.ReferenceHandler;
 import pascal.taie.analysis.pta.plugin.ResultProcessor;
@@ -167,6 +168,9 @@ public class PointerAnalysis extends ProgramAnalysis<PointerAnalysisResult> {
         // add plugins specified in options
         // noinspection unchecked
         addPlugins(plugin, (List<String>) options.get("plugins"));
+        if (options.getBoolean("interactive")) {
+            plugin.addPlugin(new InteractiveSession());
+        }
         // connects plugins and solver
         plugin.setSolver(solver);
         solver.setPlugin(plugin);

@@ -32,6 +32,10 @@
     taint-interactive-mode: false # whether enable interactive mode for taint analysis
     spring: false # whether enable Spring Framework analysis (DI + WEC)
     plugins: [ ] # | [ pluginClass, ... ]
+    interactive: false # keep JVM alive at onFinish in an interactive session
+    interactive-host: 127.0.0.1 # bind address for interactive session
+    interactive-port: 0 # bind port (0 = ephemeral; actual port written to taie-repl.port)
+    interactive-handler: null # null (auto) | builtin | Handler class name
     time-limit: -1 # set time limit (in seconds) for pointer analysis,
     # -1 means no time limit
 

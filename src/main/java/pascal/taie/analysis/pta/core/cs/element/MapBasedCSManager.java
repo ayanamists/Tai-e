@@ -36,6 +36,7 @@ import pascal.taie.util.collection.Maps;
 import pascal.taie.util.collection.Streams;
 import pascal.taie.util.collection.TwoKeyMap;
 
+import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -63,8 +64,20 @@ public class MapBasedCSManager implements CSManager {
     }
 
     @Override
+    @Nullable
+    public CSVar findCSVar(Context context, Var var) {
+        return ptrManager.findCSVar(context, var);
+    }
+
+    @Override
     public StaticField getStaticField(JField field) {
         return ptrManager.getStaticField(field);
+    }
+
+    @Override
+    @Nullable
+    public StaticField findStaticField(JField field) {
+        return ptrManager.findStaticField(field);
     }
 
     @Override
@@ -73,8 +86,25 @@ public class MapBasedCSManager implements CSManager {
     }
 
     @Override
+    @Nullable
+    public InstanceField findInstanceField(CSObj base, JField field) {
+        return ptrManager.findInstanceField(base, field);
+    }
+
+    @Override
+    public Collection<InstanceField> findInstanceFieldsOf(CSObj base) {
+        return ptrManager.findInstanceFieldsOf(base);
+    }
+
+    @Override
     public ArrayIndex getArrayIndex(CSObj array) {
         return ptrManager.getArrayIndex(array);
+    }
+
+    @Override
+    @Nullable
+    public ArrayIndex findArrayIndex(CSObj array) {
+        return ptrManager.findArrayIndex(array);
     }
 
     @Override
@@ -178,9 +208,19 @@ public class MapBasedCSManager implements CSManager {
                     (v, c) -> new CSVar(v, c, counter++));
         }
 
+        @Nullable
+        private CSVar findCSVar(Context context, Var var) {
+            return vars.get(var, context);
+        }
+
         private StaticField getStaticField(JField field) {
             return staticFields.computeIfAbsent(field,
                     f -> new StaticField(f, counter++));
+        }
+
+        @Nullable
+        private StaticField findStaticField(JField field) {
+            return staticFields.get(field);
         }
 
         private InstanceField getInstanceField(CSObj base, JField field) {
@@ -188,9 +228,26 @@ public class MapBasedCSManager implements CSManager {
                     (b, f) -> new InstanceField(b, f, counter++));
         }
 
+        @Nullable
+        private InstanceField findInstanceField(CSObj base, JField field) {
+            return instanceFields.get(base, field);
+        }
+
+        private Collection<InstanceField> findInstanceFieldsOf(CSObj base) {
+            var fields = instanceFields.get(base);
+            return fields != null
+                    ? Collections.unmodifiableCollection(fields.values())
+                    : Set.of();
+        }
+
         private ArrayIndex getArrayIndex(CSObj array) {
             return arrayIndexes.computeIfAbsent(array,
                     a -> new ArrayIndex(a, counter++));
+        }
+
+        @Nullable
+        private ArrayIndex findArrayIndex(CSObj array) {
+            return arrayIndexes.get(array);
         }
 
         private MockPointer getMockPointer(PointerDescriptor descriptor,

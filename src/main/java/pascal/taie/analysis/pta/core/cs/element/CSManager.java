@@ -31,7 +31,9 @@ import pascal.taie.language.classes.JMethod;
 import pascal.taie.language.type.Type;
 import pascal.taie.util.Indexer;
 
+import javax.annotation.Nullable;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.stream.Stream;
 
 /**
@@ -126,6 +128,73 @@ public interface CSManager {
      * analysis-internal mock pointers.
      */
     Stream<Pointer> pointers();
+
+    /**
+     * @return the existing context-sensitive variable for given context and variable,
+     * or {@code null} if not present. Does not create a new element.
+     */
+    @Nullable
+    default CSVar findCSVar(Context context, Var var) {
+        for (CSVar csVar : getCSVarsOf(var)) {
+            if (csVar.getContext().equals(context)) {
+                return csVar;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return the existing StaticField pointer for given static field,
+     * or {@code null} if not present. Does not create a new element.
+     */
+    @Nullable
+    default StaticField findStaticField(JField field) {
+        for (StaticField sf : getStaticFields()) {
+            if (sf.getField().equals(field)) {
+                return sf;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return the existing InstanceField pointer for given object and field,
+     * or {@code null} if not present. Does not create a new element.
+     */
+    @Nullable
+    default InstanceField findInstanceField(CSObj base, JField field) {
+        for (InstanceField f : findInstanceFieldsOf(base)) {
+            if (f.getField().equals(field)) {
+                return f;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return all existing InstanceField pointers of given object.
+     * Does not create new elements.
+     */
+    default Collection<InstanceField> findInstanceFieldsOf(CSObj base) {
+        return Collections.unmodifiableList(
+                getInstanceFields().stream()
+                        .filter(f -> f.getBase().equals(base))
+                        .toList());
+    }
+
+    /**
+     * @return the existing ArrayIndex pointer for given array object,
+     * or {@code null} if not present. Does not create a new element.
+     */
+    @Nullable
+    default ArrayIndex findArrayIndex(CSObj array) {
+        for (ArrayIndex idx : getArrayIndexes()) {
+            if (idx.getArray().equals(array)) {
+                return idx;
+            }
+        }
+        return null;
+    }
 
     /**
      * @return {@link Indexer} for {@link CSObj} maintained by this manager.
